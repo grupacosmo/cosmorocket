@@ -14,6 +14,8 @@ extern "C" {
 
 #include "common.h"
 #include "esp_log.h"
+#include "freertos/idf_additions.h"
+#include "freertos/task.h"
 #include "sdkconfig.h"
 
 namespace lora {
@@ -25,11 +27,11 @@ struct CurrentData {
     TripleBuffer<gps::Data> gps_data;
 } g_latest_data;
 
-constexpr inline const char *TAG = "LORA";
+constexpr inline const char* TAG = "LORA";
 
 constexpr inline size_t LORA_TASK_STACK_SIZE = 8192;
 
-static void task_tx(void *pvParameters) {
+static void task_tx(void* pvParameters) {
     while (true) {
         ESP_LOGI(TAG, "Sending data...");
 
@@ -40,7 +42,7 @@ static void task_tx(void *pvParameters) {
                           .size;
 
         // Wait for transmission to complete
-        if (not LoRaSend(reinterpret_cast<uint8_t *>(data.data()),
+        if (not LoRaSend(reinterpret_cast<uint8_t*>(data.data()),
                          static_cast<int16_t>(length), SX126x_TXMODE_SYNC)) {
             ESP_LOGE(TAG, "Could not send data");
         }
@@ -93,26 +95,26 @@ auto init() -> std::expected<Success, Error> {
     return Success{};
 }
 
-void postBarometerData(const bme280::Data &data) {
-    auto &buffer = g_latest_data.barometer_data;
+void postBarometerData(const bme280::Data& data) {
+    auto& buffer = g_latest_data.barometer_data;
     buffer.write(data);
     buffer.flipWriter();
 }
 
-void postAccelerationData(const std::array<int16_t, 3> &data) {
-    auto &buffer = g_latest_data.acceleration_data;
+void postAccelerationData(const std::array<int16_t, 3>& data) {
+    auto& buffer = g_latest_data.acceleration_data;
     buffer.write(data);
     buffer.flipWriter();
 }
 
-void postAngularRateData(const std::array<int16_t, 3> &data) {
-    auto &buffer = g_latest_data.angular_rate_data;
+void postAngularRateData(const std::array<int16_t, 3>& data) {
+    auto& buffer = g_latest_data.angular_rate_data;
     buffer.write(data);
     buffer.flipWriter();
 }
 
-void postGpsData(const gps::Data &data) {
-    auto &buffer = g_latest_data.gps_data;
+void postGpsData(const gps::Data& data) {
+    auto& buffer = g_latest_data.gps_data;
     buffer.write(data);
     buffer.flipWriter();
 }
